@@ -39,13 +39,16 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// Navbar background change on scroll
+// Navbar background change on scroll and active navigation state
 const navbar = document.querySelector('.navbar');
+const hero = document.querySelector('.hero');
 let lastScroll = 0;
+let ticking = false;
 
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
+function updateOnScroll() {
+    const currentScroll = window.scrollY;
     
+    // Update navbar background
     if (currentScroll > 100) {
         navbar.style.backgroundColor = 'rgba(255, 255, 255, 0.98)';
         navbar.style.backdropFilter = 'blur(10px)';
@@ -54,7 +57,36 @@ window.addEventListener('scroll', () => {
         navbar.style.backdropFilter = 'none';
     }
     
+    // Update active navigation state
+    const sections = document.querySelectorAll('section[id]');
+    sections.forEach(section => {
+        const sectionHeight = section.offsetHeight;
+        const sectionTop = section.offsetTop - 100;
+        const sectionId = section.getAttribute('id');
+        const navLink = document.querySelector(`.nav-link[href="#${sectionId}"]`);
+        
+        if (currentScroll > sectionTop && currentScroll <= sectionTop + sectionHeight) {
+            navLinks.forEach(link => link.classList.remove('active'));
+            if (navLink) {
+                navLink.classList.add('active');
+            }
+        }
+    });
+    
+    // Parallax effect
+    if (hero) {
+        hero.style.transform = `translateY(${currentScroll * 0.5}px)`;
+    }
+    
     lastScroll = currentScroll;
+    ticking = false;
+}
+
+window.addEventListener('scroll', () => {
+    if (!ticking) {
+        window.requestAnimationFrame(updateOnScroll);
+        ticking = true;
+    }
 });
 
 // Form submission handling
@@ -142,38 +174,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Add active state to navigation links based on scroll position
-window.addEventListener('scroll', () => {
-    const sections = document.querySelectorAll('section[id]');
-    const scrollY = window.pageYOffset;
-    
-    sections.forEach(section => {
-        const sectionHeight = section.offsetHeight;
-        const sectionTop = section.offsetTop - 100;
-        const sectionId = section.getAttribute('id');
-        const navLink = document.querySelector(`.nav-link[href="#${sectionId}"]`);
-        
-        if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-            navLinks.forEach(link => link.classList.remove('active'));
-            if (navLink) {
-                navLink.classList.add('active');
-            }
-        }
-    });
-});
-
 // Prevent transitions from running on page load
 window.addEventListener('load', () => {
     document.body.classList.add('loaded');
-});
-
-// Add parallax effect to hero section
-window.addEventListener('scroll', () => {
-    const scrolled = window.pageYOffset;
-    const hero = document.querySelector('.hero');
-    if (hero) {
-        hero.style.transform = `translateY(${scrolled * 0.5}px)`;
-    }
 });
 
 // Add typing effect to hero title (optional enhancement)
